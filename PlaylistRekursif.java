@@ -1,0 +1,93 @@
+class Lagu {
+    String judul;
+    String artis;
+    double durasi;
+
+    public Lagu(String judul, String artis, double durasi) {
+        this.judul = judul;
+        this.artis = artis;
+        this.durasi = durasi;
+    }
+}
+
+public class PlaylistRekursif {
+    public static double totalDurasi(Lagu[] list, int n) {
+        if (n == 0) return 0;
+        return list[n - 1].durasi + totalDurasi(list, n - 1);
+    }
+
+    public static void tampilkanMundur(Lagu[] list, int index) {
+        if (index < 0) return;
+
+        System.out.println((index + 1) + ". " + list[index].judul);
+        tampilkanMundur(list, index - 1);
+    }
+
+    public static double cariDurasiTerpanjang(Lagu[] list, int index) {
+        if (index == 0) return list[0].durasi;
+
+        double maxSebelumnya = cariDurasiTerpanjang(list, index - 1);
+        return Math.max(list[index].durasi, maxSebelumnya);
+    }
+
+    public static void main(String[] args) {
+
+        Lagu[] playlist = {
+            new Lagu("Perfect", "Ed Sheeran", 4.23),
+            new Lagu("Shivers", "Ed Sheeran", 3.50),
+            new Lagu("Fix You", "Coldplay", 4.52),
+            new Lagu("Yellow", "Coldplay", 4.20),
+            new Lagu("Viva La Vida", "Coldplay", 4.52)
+        };
+
+        int n = playlist.length;
+
+        System.out.println("=== ANALISIS REKURSIF PLAYLIST ===");
+        System.out.println("Jumlah lagu : " + n);
+
+        long start1 = System.nanoTime();
+
+        for (int i = 0; i < 10000; i++) {
+            totalDurasi(playlist, n);
+        }
+
+        long end1 = System.nanoTime();
+        double total = totalDurasi(playlist, n);
+
+        long start2 = System.nanoTime();
+
+        for (int i = 0; i < 10000; i++) {
+            cariDurasiTerpanjang(playlist, n - 1);
+        }
+
+        long end2 = System.nanoTime();
+        double maxDurasi = cariDurasiTerpanjang(playlist, n - 1);
+
+        System.out.println("\nDaftar lagu (ditampilkan terbalik):");
+
+        long start3 = System.nanoTime();
+
+        tampilkanMundur(playlist, n - 1); 
+
+        long end3 = System.nanoTime();
+
+        System.out.println("\nTotal durasi : " + total + " menit");
+
+        System.out.print("Lagu terpanjang : ");
+        for (Lagu lagu : playlist) {
+            if (lagu.durasi == maxDurasi) {
+                System.out.println(lagu.judul + " - " + lagu.artis + " (" + lagu.durasi + " menit)");
+                break;
+            }
+        }
+
+        double waktu1 = (end1 - start1) / 1_000_000.0;
+        double waktu2 = (end2 - start2) / 1_000_000.0;
+        double waktu3 = (end3 - start3) / 1_000_000.0;
+
+        System.out.println("\nExecution Time:");
+        System.out.println("totalDurasi: " + waktu1 + " ms");
+        System.out.println("cariDurasiTerpanjang: " + waktu2 + " ms");
+        System.out.println("tampilkanMundur: " + waktu3 + " ms");
+    }
+}
